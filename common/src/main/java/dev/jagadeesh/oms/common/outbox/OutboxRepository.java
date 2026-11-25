@@ -11,7 +11,7 @@ import java.util.UUID;
 
 public interface OutboxRepository extends JpaRepository<OutboxEvent, UUID> {
 
-    /** FOR UPDATE SKIP LOCKED (Hibernate lock timeout -2): two relay pods never pick the same rows. */
+    /** FOR UPDATE SKIP LOCKED (Hibernate lock timeout -2): two relay instances never pick the same rows. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "-2"))
     List<OutboxEvent> findTop100ByPublishedAtIsNullOrderByCreatedAtAsc();

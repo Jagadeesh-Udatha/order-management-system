@@ -17,7 +17,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Every service validates the token itself (HS256, shared secret from a Kubernetes secret), so a request that
+ * Every service validates the token itself (HS256, shared secret from an environment variable), so a request that
  * skips the gateway is still checked. The "roles" claim becomes ROLE_* authorities.
  */
 @Configuration

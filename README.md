@@ -4,7 +4,7 @@ A microservices backend for taking and fulfilling orders: products and stock, ch
 notifications. Nothing in it is tied to one industry. The same flow fits an electronics store, a pharmacy or
 hospital supply desk, a grocery app or a B2B parts portal: only the product data changes.
 
-Java 21, Spring Boot 3, Spring Cloud Gateway, Kafka, MySQL, MongoDB, Docker, Kubernetes (EKS manifests).
+Java 21, Spring Boot 3, Spring Cloud Gateway, Kafka, MySQL, MongoDB, Docker.
 
 ## Architecture
 
@@ -52,7 +52,7 @@ POST /api/orders  ->  order PENDING  --OrderCreated-->  catalog reserves every l
 
 - **Lost events.** Services never call Kafka inside a business transaction. They write the event to an
   `outbox_event` table in the same transaction, and a relay publishes it after commit. The relay reads with
-  `FOR UPDATE SKIP LOCKED`, so two pods never send the same row.
+  `FOR UPDATE SKIP LOCKED`, so two instances never send the same row.
 - **Duplicate events.** Kafka delivery is at-least-once. Every consumer stores the event id in `processed_event`
   in the same transaction as its change and skips ids it has seen. Payment also has a unique `order_id`, so an
   order cannot be charged twice even with two different event ids.
@@ -101,9 +101,9 @@ mvn verify
 
 ## Deploying
 
-`k8s/` has the manifests I use on EKS: a Deployment and Service per service, readiness and liveness probes on the
-actuator health groups, an HPA for order and catalog, and an ALB ingress in front of the gateway only.
-MySQL, MongoDB and Kafka are expected in an `oms-infra` namespace (or RDS / MSK; only the URLs change).
+`docker-compose.yml` runs all six services with MySQL, MongoDB and Kafka. Each service exposes readiness and
+liveness probes on its actuator health groups; of the six services only the gateway is published to the host.
+MySQL, MongoDB and Kafka can be swapped for managed ones (RDS / MSK); only the URLs change.
 CI runs `mvn verify` on every push and builds one image per service on main.
 
 ## Not done yet
